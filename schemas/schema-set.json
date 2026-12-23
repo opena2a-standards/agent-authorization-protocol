@@ -1,0 +1,45 @@
+{
+  "set": "0.6.0-draft+57df9ce27e0a",
+  "schemas": [
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/ait-claims-v1.schema.json",
+      "file": "schemas/ait-claims-v1.schema.json",
+      "sha256": "f0c581d6de34dc38398dcd9e499496af1f099f8265d3700f324abdf6b82a0ba4"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/bac-claims-v1.schema.json",
+      "file": "schemas/bac-claims-v1.schema.json",
+      "sha256": "efaafd5cdd7864d839cc5eaf6ea5ff8c3e629f9cf0d346b8301c6e7e4598d1fa"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/cgt-claims-v1.schema.json",
+      "file": "schemas/cgt-claims-v1.schema.json",
+      "sha256": "8cf22ed6861c4824de396de84b7e241b84c17f2891b38708f2e7aade81c1a528"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/da-claims-v1.schema.json",
+      "file": "schemas/da-claims-v1.schema.json",
+      "sha256": "93f179dc4200430e3ebce79b47821830d09b4fb373374565efeb0ff118cf34a8"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/discovery-v1.schema.json",
+      "file": "schemas/discovery-v1.schema.json",
+      "sha256": "f679dedcb508b228426f8d4f070dd3729aab7fffc07bd17aad83cf6fb89ec95d"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/grant-reference-v1.schema.json",
+      "file": "schemas/grant-reference-v1.schema.json",
+      "sha256": "849a92605cddb6f7638ecb96eaef4a2f63e7376eea8b8b64c6d63c3d606358c3"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/jose-header-v1.schema.json",
+      "file": "schemas/jose-header-v1.schema.json",
+      "sha256": "da4cdcca3b8ad28727882ae8836c1ea4937d2c7d32f13d0d6fda3ca5241ac3f1"
+    },
+    {
+      "id": "https://specs.opena2a.org/schemas/aap/jws-general-v1.schema.json",
+      "file": "schemas/jws-general-v1.schema.json",
+      "sha256": "7d2c19ee7e587bde362b67b0932c045b5c1952802f13d6bc9504d2570486e5de"
+    }
+  ]
+}
