@@ -1,5 +1,5 @@
 # Python dependencies of scripts/validate_examples.py and scripts/generate_examples.py,
-# as installed by .github/workflows/validate.yml (Python 3.12). Every package, direct
+# as installed by .github/workflows/validate.yml (Python 3.12 and 3.14). Every package, direct
 # and transitive, is pinned to an exact version.
 
 # Direct
