@@ -49,6 +49,17 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
   broker profile Section 10 lists the location and the member under the extensible edge only.
   Ten of its eleven tests fail on the tree before this change. `scripts/test_schema_line_breaks.py`
   lists the one pattern of the new schema that ends with `$`.
+- `schemas/schema-set.json` names the current schema set and gives, for each schema, its
+  URL, its file and the SHA-256 of its bytes. The `$id` of a schema is its URL and does not
+  change when the schema does, so a site that served an older revision, or did not serve
+  `discovery-v1.schema.json`, could not be told from a current one by the URL.
+  `scripts/check_served_schemas.py` reads each URL, or a built copy of the site with
+  `--dir`, fails one that does not resolve or serves other bytes, and validates the
+  examples of this repository against the served schemas. `schemas/README.md` links each
+  URL. `scripts/test_check_served_schemas.py` runs the check on local copies: one that
+  serves the set, one without the discovery schema, one with an older CGT schema under the
+  same `$id`, and one with a page in place of a schema. No schema, `$id` or requirement
+  changes. The site itself is deployed from another repository.
 
 ### Changed
 
