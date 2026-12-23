@@ -30,7 +30,11 @@ check_section_citations.py reads a number: in a citation next to the broker
 profile's name and, in a list after "Section" or "§", with its own marker. So
 that check reads every one; a number two of its citations read is counted once,
 a number named at two places is counted at each, and a number of a citation of
-another document is not read for the broker profile.
+another document is not read for the broker profile. Rule 7 of that check holds
+each of the paragraph's five broker profile numbers, the conformance levels and the
+reference implementation included, to the section about its subject: replacing any
+of them with the number of another section, or with one the profile does not have,
+fails the check.
 
 Run: python3 -m unittest discover -s scripts -p 'test_*.py'
 """
@@ -243,6 +247,17 @@ def read_sections(paragraph):
     })
 
 
+def citation_failures(text, titles):
+    """The failures check_section_citations.py reports for the broker profile sections cited
+    in `text`, a version of the example, where the profile has the section `titles`."""
+    cites = [
+        cite for cite in check_section_citations.citations(EXAMPLE.name, text)
+        if cite.doc.text == PROFILE.name
+    ]
+    return (check_section_citations.unresolved(cites, {PROFILE.name: set(titles)})
+            + check_section_citations.unrelated_sections(text, titles))
+
+
 def written_section_numbers(paragraph):
     """Every section number written in `paragraph`, named or not."""
     return sorted(number for _, number in written_sections(paragraph))
@@ -336,6 +351,25 @@ class WorkedExampleStatusTest(unittest.TestCase):
                         phrase in section,
                         f"Section {cited[step]} does not hold {phrase!r}, which defines step {step}",
                     )
+
+    def test_the_citation_check_fails_any_other_number_in_the_paragraph(self):
+        # Each number of the paragraph, replaced with that of every other section
+        # of the broker profile and with one it does not have.
+        text = EXAMPLE.read_text(encoding="utf-8")
+        titles = check_section_citations.section_titles(PROFILE.read_text(encoding="utf-8"))
+        self.assertNotIn("99", titles)
+        self.assertEqual(citation_failures(text, titles), [])
+        start = text.index(STATUS_PARAGRAPH)
+        written = written_sections(text[start:text.index("\n\n", start)])
+        self.assertEqual([number for _, number in written], ["8.1", "13", "11", "6.7", "14"])
+        for offset, number in written:
+            at = start + offset
+            for other in [*titles, "99"]:
+                if other == number:
+                    continue
+                with self.subTest(number=number, other=other):
+                    changed = text[:at] + other + text[at + len(number):]
+                    self.assertEqual(len(citation_failures(changed, titles)), 1)
 
     def test_the_citation_check_reads_each_section_number_of_the_paragraph(self):
         paragraph = status_paragraph()
