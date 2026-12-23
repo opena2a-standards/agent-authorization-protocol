@@ -175,6 +175,15 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
   it, and that it states the same binding as the YAML block; where Node.js and that release
   are installed, one more test gives the block to the released loader. Editorial: no
   requirement, schema or token changes.
+- `scripts/check_section_citations.py` checks that each broker profile section cited in the
+  paragraph after the resolution flow of `examples/orders-db-exchange.md` is the one about
+  its subject: version negotiation (Section 8.1), the conformance levels (Section 13), the
+  rotating signing key (Section 11), the signed audit log (Section 6.7) and the reference
+  implementation (Section 14). The check read only whether a cited section exists, and
+  `scripts/test_worked_example_status.py` read the subject of the first section cited for
+  each step, so another existing section in place of 13 or 14 passed both. A new test
+  replaces each of the five numbers with that of every other section and with a missing one,
+  and each replacement fails. The paragraph is unchanged. (#120)
 
 ## [0.6.0-draft] - 2026-10-31
 

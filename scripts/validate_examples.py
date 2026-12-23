@@ -21,7 +21,8 @@ check_section_citations.py (each citation it reads, a
 family document named next to a section number, resolves and says which text it
 means, and in each Markdown document other than the specification and the broker
 profile each number written after "Section", "Sections", "§" or "§§" names its
-document), check_raw_html.py (no HTML tag, such as an angle-bracket placeholder, in
+document, and each broker profile section cited after the flow of
+examples/orders-db-exchange.md is the one about its subject), check_raw_html.py (no HTML tag, such as an angle-bracket placeholder, in
 Markdown prose), check_spelling.py (American spelling of the -our and -ise
 word families in every Markdown document and Internet-Draft source) and
 check_version_labels.py (the version line of AAP-SPEC.md and of the broker
@@ -40,7 +41,8 @@ and its newest render agree on reference classes, no requirement cites an
 informative-only RFC, every citation
 check_section_citations.py reads resolves, each number after "Section" or "§" in a
 Markdown document other than the specification and the broker profile names its
-document, no Markdown prose carries an HTML
+document, the paragraph after the worked example's flow cites the broker profile
+section about each of its subjects, no Markdown prose carries an HTML
 tag, every document uses the American spelling check_spelling.py reads, each
 version line says whether main carries unreleased changes, and every unit test
 passes.

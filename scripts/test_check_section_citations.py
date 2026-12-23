@@ -631,6 +631,44 @@ class RepositoryTest(unittest.TestCase):
             out.getvalue(),
         )
 
+    def test_the_worked_example_cites_the_section_about_each_subject(self):
+        root = check_section_citations.ROOT
+        example = check_section_citations.EXAMPLE
+        text = (root / example).read_text(encoding="utf-8")
+        signing_key = "broker profile\nSection 11, and"
+        levels = "Level 2 (broker profile Section 13)"
+        provides = "Broker\nprofile Section 14 lists"
+        for old, new, failure in (
+            ("", "", None),
+            (signing_key, signing_key.replace("11", "6.8"),
+             'Section 6.8 is "Presentation binding", not "The Broker as Its Own Identity Provider"'),
+            (levels, levels.replace("13", "10"),
+             'Section 10 is "Two-Tier Conformance", not "Conformance Levels"'),
+            (provides, provides.replace("14", "13"),
+             'Section 13 is "Conformance Levels", not "Reference Implementation (Informative)"'),
+            ("targets Level 1.", "targets Level 1 (broker profile Section 10).",
+             "broker profile Section 10 is cited in words SUBJECTS does not list"),
+            ("A rotating signing key", "A signing key",
+             'does not cite broker profile "The Broker as Its Own Identity Provider"'),
+            ("A `v1:` note marks", "A note marks", "no paragraph starts with"),
+        ):
+            with self.subTest(new=new), tempfile.TemporaryDirectory() as tmp:
+                self.assertIn(old, text)
+                copy = pathlib.Path(tmp)
+                for name in ("AAP-SPEC.md", "AAP-BROKER-PROFILE.md", "CHANGELOG.md",
+                             "draft-fane-opena2a-aap-03.xml"):
+                    (copy / name).write_bytes((root / name).read_bytes())
+                (copy / example).parent.mkdir()
+                (copy / example).write_text(text.replace(old, new) if old else text, encoding="utf-8")
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    failures = check_section_citations.check(copy)
+                if failure is None:
+                    self.assertEqual(failures, 0, out.getvalue())
+                else:
+                    self.assertGreater(failures, 0, out.getvalue())
+                    self.assertIn(failure, out.getvalue())
+
     def test_reference_entries_name_the_text_of_each_family_document_cited_by_number(self):
         root = check_section_citations.ROOT
         spec = reference_entries((root / "AAP-SPEC.md").read_text(encoding="utf-8"))

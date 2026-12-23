@@ -62,6 +62,13 @@ are not checked.
    itself. "CPI modes (`Exchange`, §5)" fails and "CPI modes (`Exchange`, broker
    profile §5)" passes. A number in a citation of "the spec" is reported once, by
    rule 3.
+7. In examples/orders-db-exchange.md, each broker profile section cited in the
+   paragraph after the resolution flow is the one about what the paragraph says there:
+   SUBJECTS below pairs the words around each number with the title of the section
+   meant, so "A rotating signing key (step 4) is described in broker profile Section
+   6.8" fails although Section 6.8 exists. A broker profile citation in that paragraph
+   that SUBJECTS does not list fails, as does an entry whose words the paragraph no
+   longer has.
 
 Prints one census line. Exit code 0 = no failure. A document that is not valid UTF-8,
 or a render that is not well-formed XML, fails with a line naming where it stops
@@ -167,6 +174,27 @@ STANDARD_AFTER = re.compile(r"\s+of\s+" + STANDARD)
 STANDARD_WINDOW = 24
 
 HEADING = re.compile(rf"#{{1,6}}\s+({NUM})\.?\s")
+
+# The worked example and the opening of its paragraph after the flow (rule 7).
+EXAMPLE = "examples/orders-db-exchange.md"
+EXAMPLE_PARAGRAPH = "A `v1:` note marks"
+# (the words of that paragraph around a cited number, the title of the broker profile
+# section they mean).
+SUBJECTS = tuple(
+    (re.compile(re.escape(before) + rf"(?P<number>{NUM})" + re.escape(after)), title)
+    for before, after, title in (
+        ("Version negotiation (step 2) is defined in broker profile Section ", "",
+         "Versioning and negotiation"),
+        ("a requirement of conformance Level 2 (broker profile Section ", ")",
+         "Conformance Levels"),
+        ("A rotating signing key (step 4) is described in broker profile Section ", "",
+         "The Broker as Its Own Identity Provider"),
+        ("a signed audit log (step 7) is required by broker profile Section ", "",
+         "Audit"),
+        ("Broker profile Section ", " lists what the reference implementation provides",
+         "Reference Implementation (Informative)"),
+    )
+)
 # A References entry: "- [AIP], ..." or "- **ATP**, ...".
 ENTRY = re.compile(r"\s*[-*]\s+(?:\[([^\]]+)\]|\*\*([^*]+)\*\*)")
 CONTINUATION = re.compile(r"\s+\S")
@@ -270,9 +298,9 @@ def unnamed_numbers(file: str, text: str, cites: list[Citation]) -> list[str]:
     return failures
 
 
-def section_numbers(text: str) -> set[str]:
-    """Return the numbers of the numbered headings of a Markdown text, outside code fences."""
-    numbers = set()
+def section_titles(text: str) -> dict[str, str]:
+    """Return {number: title} for the numbered headings of a Markdown text, outside code fences."""
+    titles = {}
     fence = None
     for line in text.splitlines():
         if fence is not None:
@@ -284,8 +312,13 @@ def section_numbers(text: str) -> set[str]:
             continue
         heading = HEADING.match(line)
         if heading:
-            numbers.add(heading.group(1))
-    return numbers
+            titles[heading.group(1)] = line[heading.end():].strip()
+    return titles
+
+
+def section_numbers(text: str) -> set[str]:
+    """Return the numbers of the numbered headings of a Markdown text, outside code fences."""
+    return set(section_titles(text))
 
 
 def reference_entries(text: str) -> dict[str, str]:
@@ -341,6 +374,49 @@ def unresolved(cites: list[Citation], headings: dict[str, set[str]]) -> list[str
     return failures
 
 
+def unrelated_sections(text: str, titles: dict[str, str]) -> list[str]:
+    """Return a failure line for each broker profile section the worked example's paragraph
+    after the flow cites for a subject the section is not about.
+
+    Rule 7: text is the worked example and titles the section titles of the broker
+    profile. A number titles does not have is left to unresolved().
+    """
+    start = text.find(EXAMPLE_PARAGRAPH)
+    if start < 0:
+        return [f"{EXAMPLE}: no paragraph starts with \"{EXAMPLE_PARAGRAPH}\", the one whose"
+                " cited sections SUBJECTS lists"]
+    end = text.find("\n\n", start)
+    paragraph = text[start:end if end >= 0 else len(text)]
+    flat = paragraph.replace("\n", " ")
+    first_line = text.count("\n", 0, start) + 1
+    failures = []
+    listed = set()
+    for pattern, title in SUBJECTS:
+        match = pattern.search(flat)
+        if match is None:
+            failures.append(f"{EXAMPLE}:{first_line}: the paragraph does not cite broker profile"
+                            f" \"{title}\" in the words SUBJECTS lists")
+            continue
+        listed.add(match.start("number"))
+        number = match.group("number")
+        if number in titles and titles[number] != title:
+            line = first_line + paragraph.count("\n", 0, match.start("number"))
+            failures.append(f"{EXAMPLE}:{line}: \"{match.group(0)}\": Section {number} is"
+                            f" \"{titles[number]}\", not \"{title}\"")
+    unlisted = {
+        offset: number
+        for cite in citations(EXAMPLE, paragraph)
+        if cite.doc.name == "broker profile"
+        for offset, number in zip(cite.offsets, cite.numbers, strict=True)
+        if offset not in listed
+    }
+    for offset, number in sorted(unlisted.items()):
+        line = first_line + paragraph.count("\n", 0, offset)
+        failures.append(f"{EXAMPLE}:{line}: broker profile Section {number} is cited in words"
+                        " SUBJECTS does not list; add them with the title of the section meant")
+    return failures
+
+
 def unnamed_texts(cites: list[Citation], entries: dict[str, str]) -> list[str]:
     """Return a failure line for each citation that does not say which text it means."""
     failures = []
@@ -374,7 +450,7 @@ def census(cites: list[Citation]) -> str:
 def check(root: pathlib.Path = ROOT) -> int:
     """Print the failures and the census line; return the number of failures."""
     failures = []
-    headings = {}
+    titles = {}
     for doc in DOCUMENTS:
         if doc.local:
             path = root / doc.text
@@ -385,7 +461,8 @@ def check(root: pathlib.Path = ROOT) -> int:
             if error:
                 print(f"FAIL  section citations: {doc.text}: {error}")
                 return 1
-            headings[doc.text] = section_numbers(text)
+            titles[doc.text] = section_titles(text)
+    headings = {name: set(numbered) for name, numbered in titles.items()}
 
     parts = []
     for name in check_naming.documents(root):
@@ -402,6 +479,8 @@ def check(root: pathlib.Path = ROOT) -> int:
             failures += unnamed_citations(name, text)
         if name not in NUMBERED:
             failures += unnamed_numbers(name, text, cites)
+        if name == EXAMPLE:
+            failures += unrelated_sections(text, titles["AAP-BROKER-PROFILE.md"])
         if cites:
             parts.append(f"{name} {census(cites)}")
 
