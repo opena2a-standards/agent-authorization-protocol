@@ -1,0 +1,17 @@
+# Python dependencies of scripts/validate_examples.py and scripts/generate_examples.py,
+# as installed by .github/workflows/validate.yml (Python 3.12). Every package, direct
+# and transitive, is pinned to an exact version.
+
+# Direct
+cryptography==51.0.1
+dilithium-py==1.5.1
+jsonschema==4.26.0
+
+# Transitive
+attrs==26.1.0
+cffi==2.1.1
+jsonschema-specifications==2025.9.1
+pycparser==3.12
+referencing==0.37.0
+rpds-py==2026.9.1
+typing-extensions==4.16.0
