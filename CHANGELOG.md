@@ -164,6 +164,17 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
   changes. `scripts/test_check_section_citations.py` gains five tests; on the tree before
   this change the test module does not import, and with the new check its repository test
   fails on the documents before this change.
+- Section 2 of `examples/orders-db-exchange.md` opens with a policy to copy: a JSON list of
+  grant bindings that loads as printed into the `GrantPolicy` loader of the Secretless broker
+  library, `secretless-ai` 0.23.0, followed by the commands that load it and evaluate the
+  grant. The section printed the binding only in the policy grammar of broker profile
+  Section 7.1, whose `provider` and `ttl` keys the reference implementation does not read, so
+  a reader had to respell both before the policy could be used. That YAML block stays, after
+  the JSON one and labeled as the grammar form. `scripts/test_orders_policy_loads.py` checks
+  that the JSON block comes first and is labeled, that a copy of the loader's rules accepts
+  it, and that it states the same binding as the YAML block; where Node.js and that release
+  are installed, one more test gives the block to the released loader. Editorial: no
+  requirement, schema or token changes.
 
 ## [0.6.0-draft] - 2026-10-31
 

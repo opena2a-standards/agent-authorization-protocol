@@ -29,6 +29,48 @@ grant resolves through an OAuth token exchange rather than a vaulted secret or a
 
 ## 2. What the broker holds (configuration, never on the wire)
 
+**Policy to copy.** This is the policy in the form the reference broker loads: a JSON list of grant
+bindings, in the keys its `GrantPolicy` loader reads. It loads as printed into the Secretless broker
+library, `secretless-ai` 0.23.0. Save it as `orders-db.policy.json`:
+
+```json
+[
+  {
+    "grant": "grant://orders-db",
+    "match": {
+      "oasbLevel": ">=L2",
+      "trustClass": "acme.com/orders:read"
+    },
+    "resolve": {
+      "mode": "exchange",
+      "providerId": "orders-idp",
+      "scope": "orders.read",
+      "audience": "https://api.orders.internal",
+      "ttlSeconds": 300
+    }
+  }
+]
+```
+
+To load it and evaluate the grant for made-up ATX claims, run this in the same directory. The last
+line printed is `ALLOW`, or `DENY` with `oasbLevel: "L1"`. The evaluation contacts no identity
+provider and issues no token:
+
+```sh
+npm install --ignore-scripts secretless-ai@0.23.0
+node -e '
+const { GrantPolicy } = require("secretless-ai");
+const bindings = JSON.parse(require("fs").readFileSync("orders-db.policy.json", "utf8"));
+const atx = { signedCapabilities: true, capabilities: ["acme.com/orders:read"], trustLevel: 3, oasbLevel: "L2" };
+console.log(new GrantPolicy(bindings).evaluate("orders-db", atx).allowed ? "ALLOW" : "DENY");
+'
+```
+
+**The same binding in the policy grammar.** Broker profile §7.1 writes policy in a non-normative
+grammar that spells two of the `resolve` keys differently. This block is for reading next to that
+section, not for loading: the reference implementation reads `providerId` and `ttlSeconds`, and
+reads neither `provider` nor `ttl`:
+
 ```yaml
 # broker policy: maps a trust class to a concrete resource + CPI mode.
 # Lives on the operator's host. The agent never sees any of this.
@@ -54,11 +96,12 @@ not reach the exchange of step 5 with it: a broker that leaves either predicate 
 refuses that clause at load, and such an ATX carries no jurisdiction claim (broker profile §9), so
 a broker that evaluates `jurisdiction` finds that predicate not satisfied and denies at step 3.
 
-**Reference spelling.** The binding above is written in the policy grammar of broker profile §7.1.
+**Reference spelling.** The YAML binding is written in the policy grammar of broker profile §7.1.
 At commit `660af0d` the policy loader of the reference implementation accepts `mode`, `providerId`,
 `scope`, `audience` and `ttlSeconds` in a `resolve` clause and refuses any other key, so it refuses
-the binding as written; it takes `providerId: orders-idp` for `provider: orders-idp` and
-`ttlSeconds: 300` for `ttl: 300s`. At that commit the loader loads the federation clause of broker
+the YAML binding as written and loads the JSON policy; it takes `providerId: orders-idp` for
+`provider: orders-idp` and `ttlSeconds: 300` for `ttl: 300s`. At that commit the loader loads the
+federation clause of broker
 profile §7.1 once its `resolve` clause is spelled the same way, `issuerChainIncludes` and
 `jurisdiction` included: it checks the shape of those two predicates and loads them, and the
 evaluation of a loaded clause reads neither, so that clause grants as if both were satisfied,
