@@ -65,7 +65,7 @@ git clone https://github.com/opena2a-standards/aap-conformance
 cd aap-conformance
 npm install
 node verifiers/node/verify.mjs fixtures
-# summary: 44 pass, 0 fail (44 fixtures)
+# summary: 48 pass, 0 fail (48 fixtures)
 ```
 
 Where it stops today: the Exchange broker is implemented as a library with an end-to-end conformance test. A `secretless broker` daemon that does not construct the grant resolver from operator configuration returns 404 on `POST /grant`, and whether a given release constructs it is recorded in the reference implementation's repository (see [Reference implementation](./reference-implementation.md)).
@@ -203,4 +203,4 @@ control framework.
 
 ## Why you can check this yourself
 
-Why you can check this yourself: [`AAP-SPEC.md`](../AAP-SPEC.md) and [`AAP-BROKER-PROFILE.md`](../AAP-BROKER-PROFILE.md); the Internet-Draft [draft-fane-opena2a-aap](https://datatracker.ietf.org/doc/draft-fane-opena2a-aap/); [aap-conformance](https://github.com/opena2a-standards/aap-conformance), 44 byte-pinned fixtures with Node and Python verifiers; the published token bytes in [`examples/tokens/`](../examples/tokens/), of which those verifiers at commit `99e213a` accept the three named above; and the broker library in [Secretless](https://github.com/opena2a-org/secretless-ai) under `src/broker/`.
+Why you can check this yourself: [`AAP-SPEC.md`](../AAP-SPEC.md) and [`AAP-BROKER-PROFILE.md`](../AAP-BROKER-PROFILE.md); the Internet-Draft [draft-fane-opena2a-aap](https://datatracker.ietf.org/doc/draft-fane-opena2a-aap/); [aap-conformance](https://github.com/opena2a-standards/aap-conformance), byte-pinned token fixtures with Node and Python verifiers; the published token bytes in [`examples/tokens/`](../examples/tokens/), of which those verifiers at commit `99e213a` accept the three named above; and the broker library in [Secretless](https://github.com/opena2a-org/secretless-ai) under `src/broker/`.
