@@ -184,6 +184,17 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
   each step, so another existing section in place of 13 or 14 passed both. A new test
   replaces each of the five numbers with that of every other section and with a missing one,
   and each replacement fails. The paragraph is unchanged. (#120)
+- `README.md` and `docs/use-cases.md` name aap-conformance commit `7be1b3b`, whose Node and
+  Python verifiers accept all ten tokens in `examples/tokens/`: `trust_class` there is the
+  capability grammar of AIP Section 4.1, which admits the domain-prefixed
+  `acme.com/orders:read` of the CGT and DA tokens, or the legacy `namespace:action` form, the
+  two branches of the claim schemas here, and each of the ten tokens is the token of an accept
+  fixture in the suite, byte for byte. The second use case names the ten tokens under what a
+  reader can do, its limits keep the daemon limit alone, and the list of sources at the end
+  of `docs/use-cases.md` says the same of the ten. `scripts/test_readme_tokens.py` reads each
+  token's payload, checks it against the two patterns, compares them with the `anyOf` of
+  `schemas/cgt-claims-v1.schema.json`, and checks that both documents make the statement for
+  that commit. No requirement, schema or token changes.
 
 ## [0.6.0-draft] - 2026-10-31
 

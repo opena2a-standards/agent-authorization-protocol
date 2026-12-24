@@ -21,9 +21,9 @@ behind it.
 - [`examples/transport-bindings.md`](./examples/transport-bindings.md), the HTTP, A2A agent card
   and MCP manifest transport bindings.
 
-What you can do today: `fixtures/da-compact-scope-superset.json` in the [conformance suite](https://github.com/opena2a-standards/aap-conformance) rejects a delegation wider than its delegator, `fixtures/cgt-compact-expired.json` rejects an expired grant, and the token bytes this specification publishes are in [`examples/tokens/`](./examples/tokens/). The suite's Node and Python verifiers at commit `99e213a` accept three of them: `ait-v1.jwt`, `bac-v1.jwt` and `bac-v1.session.jwt`.
+What you can do today: `fixtures/da-compact-scope-superset.json` in the [conformance suite](https://github.com/opena2a-standards/aap-conformance) rejects a delegation wider than its delegator, `fixtures/cgt-compact-expired.json` rejects an expired grant, and the token bytes this specification publishes are in [`examples/tokens/`](./examples/tokens/). The suite's Node and Python verifiers at commit `7be1b3b` accept all ten of them, and each is the token of an accept fixture there, byte for byte ([the token list](./docs/use-cases.md#an-agent-checks-out-with-your-money)). The CGT and DA tokens carry the domain-prefixed class AAP-SPEC Section 4.2 says a broker should mint; those verifiers and the claim schemas in [`schemas/`](./schemas/) accept that form and the legacy `namespace:action` form.
 
-Where it stops today: the daemon limit in [Reference implementation](./docs/reference-implementation.md) applies, and the suite's verifiers at commit `99e213a` match `trust_class` against `^[a-z0-9_-]+:[a-z0-9_-]+$` alone. They reject the published CGT and DA tokens, which carry the domain-prefixed class AAP-SPEC Section 4.2 says a broker should mint ([the token list](./docs/use-cases.md#an-agent-checks-out-with-your-money)). The claim schemas in [`schemas/`](./schemas/) accept both forms.
+Where it stops today: the daemon limit in [Reference implementation](./docs/reference-implementation.md) applies.
 
 ## Who this is for
 
