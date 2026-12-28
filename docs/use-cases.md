@@ -68,7 +68,7 @@ node verifiers/node/verify.mjs fixtures
 # summary: 48 pass, 0 fail (48 fixtures)
 ```
 
-Where it stops today: the Exchange broker is implemented as a library with an end-to-end conformance test. A `secretless broker` daemon that does not construct the grant resolver from operator configuration returns 404 on `POST /grant`, and whether a given release constructs it is recorded in the reference implementation's repository (see [Reference implementation](./reference-implementation.md)).
+Where it stops today: the Exchange broker is implemented as a library with an end-to-end conformance test. A `secretless broker` daemon that does not construct the grant resolver from operator configuration returns 404 on `POST /grant`, and [Reference implementation](./reference-implementation.md#status-of-the-daemon) says, for a named release and commit, whether the daemon constructs it.
 
 Who acts: the security leader who decides that agents hold no credentials, and the platform
 engineer who runs the broker.
@@ -87,7 +87,7 @@ Under AAP the agent holds a Capability Grant Token that names the trust class an
 
 What you can do today: `fixtures/da-compact-scope-superset.json` in the conformance suite rejects a delegation wider than its delegator, `fixtures/cgt-compact-expired.json` rejects an expired grant, and the token bytes this specification publishes are in [`examples/tokens/`](../examples/tokens/). The suite's Node and Python verifiers at commit `7be1b3b` accept all ten of them: `ait-v1.jwt`, `bac-v1.jwt`, `bac-v1.session.jwt`, `cgt-v1.jwt`, `cgt-v1.fgc.jwt`, `cgt-v1.mldsa65.jwt`, `cgt-v1.general.json`, `cgt-v1.hybrid.general.json`, `da-v1.jwt` and `da-v1.fgc.jwt`. Each is the token of an accept fixture in the suite, byte for byte, and the suite's `conformance.json` lists the ten fixtures. The seven CGT and DA tokens carry the domain-prefixed `acme.com/orders:read` that AAP-SPEC Section 4.2 says a broker should mint; those verifiers and the claim schemas in [`schemas/`](../schemas/) accept that form and the legacy `namespace:action` form (`orders:read`).
 
-Where it stops today: the same daemon limit applies. The tokens can be minted; whether a given release of the daemon resolves a `grant://` reference against them is recorded in the reference implementation's repository.
+Where it stops today: the same daemon limit applies. The tokens can be minted; whether the daemon of a named release resolves a `grant://` reference against them is stated in [Reference implementation](./reference-implementation.md#status-of-the-daemon).
 
 Who acts: the security leader who lets agents spend, and the broker that enforces the grant.
 

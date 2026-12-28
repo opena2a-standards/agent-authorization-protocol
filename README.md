@@ -23,7 +23,7 @@ behind it.
 
 What you can do today: `fixtures/da-compact-scope-superset.json` in the [conformance suite](https://github.com/opena2a-standards/aap-conformance) rejects a delegation wider than its delegator, `fixtures/cgt-compact-expired.json` rejects an expired grant, and the token bytes this specification publishes are in [`examples/tokens/`](./examples/tokens/). The suite's Node and Python verifiers at commit `7be1b3b` accept all ten of them, and each is the token of an accept fixture there, byte for byte ([the token list](./docs/use-cases.md#an-agent-checks-out-with-your-money)). The CGT and DA tokens carry the domain-prefixed class AAP-SPEC Section 4.2 says a broker should mint; those verifiers and the claim schemas in [`schemas/`](./schemas/) accept that form and the legacy `namespace:action` form.
 
-Where it stops today: the daemon limit in [Reference implementation](./docs/reference-implementation.md) applies.
+Where it stops today: the daemon limit in [Reference implementation](./docs/reference-implementation.md#status-of-the-daemon) applies. That page says, for a named release and commit, whether the daemon serves `POST /grant` and whether the broker mints standalone Delegation Assertions.
 
 ## Who this is for
 
@@ -39,8 +39,8 @@ and the section of AAP-SPEC or the broker profile that answers it.
 - [`docs/overview.md`](./docs/overview.md): the one principle, the decision and enforcement split,
   the three credential-provider modes, and the two documents that define AAP.
 - [`docs/reference-implementation.md`](./docs/reference-implementation.md): the Exchange broker in
-  the [Secretless](https://github.com/opena2a-org/secretless-ai) broker library, its limits, and
-  its developer surface.
+  the [Secretless](https://github.com/opena2a-org/secretless-ai) broker library, its limits, whether
+  the daemon of a named release serves `POST /grant`, and its developer surface.
 - [`docs/status.md`](./docs/status.md): the last released versions and the current Internet-Draft
   revision.
 - [draft-fane-opena2a-aap](https://datatracker.ietf.org/doc/draft-fane-opena2a-aap/): the
