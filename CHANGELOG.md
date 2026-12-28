@@ -195,6 +195,24 @@ Versions follow the OpenA2A spec-family ladder `MAJOR.MINOR.PATCH-{draft|rcN|fin
   token's payload, checks it against the two patterns, compares them with the `anyOf` of
   `schemas/cgt-claims-v1.schema.json`, and checks that both documents make the statement for
   that commit. No requirement, schema or token changes.
+- `docs/reference-implementation.md` gains the section "Status of the daemon", which says for
+  named versions and commits of `secretless-ai` whether a daemon started by `secretless broker`
+  serves `POST /grant` and whether the broker mints standalone Delegation Assertions. At 0.23.0
+  (tag `v0.23.0`, commit `6e3de1b`) and at commit `660af0d`, where `package.json` gives 0.23.1,
+  nothing outside the tests constructs the grant resolver, so `POST /grant` answers 404; from
+  commit `a18cd3d` of the main branch, which 0.23.0 does not contain, `broker start` constructs
+  it from a grant file. At `6e3de1b`, `660af0d` and `58d85bc` the broker assertion carries no
+  `act` member, so no standalone DA is minted. The sentences that deferred either answer to a
+  record in the reference implementation's repository, which holds no such statement, now link
+  to that section: broker profile Section 14, AAP-SPEC Section 5.5, the DA row of
+  `schemas/README.md`, the first two use cases of `docs/use-cases.md`, and the daemon limit of
+  `README.md`. The reference spelling note of broker profile Section 7.1 is reworded and names
+  `src/broker/grant-policy.ts` as before. `scripts/test_daemon_status_record.py`
+  fails on the deferring wording in those documents, on a document that does not link to the
+  section, and on a section that names no version, no commit or neither answer; four of its six
+  tests fail on the tree before this change. Editorial: no requirement, schema or token
+  changes, and the Internet-Draft renders are unchanged, so `draft-fane-opena2a-aap-03` keeps
+  the earlier sentence of Section 5.5. Building the daemon wiring stays with #1.
 
 ## [0.6.0-draft] - 2026-10-31
 

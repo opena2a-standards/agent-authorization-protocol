@@ -595,9 +595,9 @@ both entries have a parent of the same type. Removing the `data` entry from the 
 and leaving it in the delegatee would make the entry an orphan and the DA invalid.
 
 The v1 reference realizes delegation through its Exchange mode (the broker assertion is
-the subject token of the RFC 8693 exchange). Whether a given release also mints standalone
-DAs with an `act` chain is recorded in the reference implementation's repository (broker
-profile Section 14).
+the subject token of the RFC 8693 exchange). Whether a named release also mints standalone
+DAs with an `act` chain is stated, with its version and commit, in
+[`docs/reference-implementation.md`](./docs/reference-implementation.md#status-of-the-daemon).
 
 ## 6. Behavioral Attestation Claim (BAC)
 

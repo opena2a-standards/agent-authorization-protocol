@@ -540,8 +540,8 @@ error is an operator-facing message, not a denial of Section 6.6.
 > implementation accepts `mode`, `providerId`, `scope`, `audience` and `ttlSeconds` in a `resolve`
 > clause and refuses any other key. For the `provider` of this grammar it takes `providerId`, and
 > for the duration-valued `ttl` it takes `ttlSeconds` with a number of seconds (`ttlSeconds: 300`
-> for `ttl: 300s`). The keys a given release accepts are recorded in the reference implementation's
-> repository, in `src/broker/grant-policy.ts`.
+> for `ttl: 300s`). The keys a given release accepts are the ones `src/broker/grant-policy.ts`
+> reads in the repository of the reference implementation.
 
 ### 7.2 The Trust Program and Root Authorities
 
@@ -937,8 +937,8 @@ The OpenA2A reference implementation lives in Secretless AI, as a library within
 Secretless broker (a local daemon reachable over a Unix socket). This section describes the
 implemented library surface and its in-repo conformance test, not an operator-reachable endpoint:
 a daemon that does not construct the grant resolver from operator configuration returns 404 on
-`POST /grant`, and whether a given release constructs it is recorded in the reference
-implementation's repository. The library provides:
+`POST /grant`, and [`docs/reference-implementation.md`](./docs/reference-implementation.md#status-of-the-daemon)
+says, for a named release and commit, whether the daemon constructs it. The library provides:
 
 - the `grant://` scheme;
 - the CPI abstraction with all three modes declared and **Exchange** implemented;
